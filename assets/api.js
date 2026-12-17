@@ -14,11 +14,14 @@ const DemoNet = { off: false };          // demo only: pretend the network is do
 function offline_(m) { const e = new Error(m); e.offline = true; return e; }
 
 /* Offline drafts: kept on THIS phone (localStorage) until sent. Never holds a PIN or token. */
+/* Every school portal lives on the same github.io site and so shares this phone's storage.
+ * NS keeps each school's drafts and saved teacher lists apart (e.g. 'Janyau-portal:'). */
+const NS = (location.pathname.split('/')[1] || 'portal') + ':';
 const local = {
-  get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del: k => { try { localStorage.removeItem(k); } catch (e) {} },
-  keys: pre => { try { return Object.keys(localStorage).filter(k => k.indexOf(pre) === 0); } catch (e) { return []; } }
+  get: k => { try { return JSON.parse(localStorage.getItem(NS + k) || 'null'); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(NS + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del: k => { try { localStorage.removeItem(NS + k); } catch (e) {} },
+  keys: pre => { try { return Object.keys(localStorage).filter(k => k.indexOf(NS + pre) === 0).map(k => k.slice(NS.length)); } catch (e) { return []; } }
 };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -65,9 +68,9 @@ async function brand() {
 
 /* Token kept only for this browser tab; cleared on Sign out */
 const store = {
-  get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
-  set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} },
-  del: k => { try { sessionStorage.removeItem(k); } catch (e) {} }
+  get: k => { try { return sessionStorage.getItem(NS + k); } catch (e) { return null; } },
+  set: (k, v) => { try { sessionStorage.setItem(NS + k, v); } catch (e) {} },
+  del: k => { try { sessionStorage.removeItem(NS + k); } catch (e) {} }
 };
 
 function msg(el, text, kind) { el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }

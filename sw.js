@@ -2,8 +2,9 @@
  * RULE: after ANY change to admin.html or assets/*, raise VERSION (e.g. 'v2.0.1') and commit,
  * otherwise phones keep the old copy. Requests to the school server are never stored here.
  */
-const VERSION = 'v2.0.0';
-const CACHE = 'mgmt-' + VERSION;
+const VERSION = 'v2.0.1';
+const PREFIX = 'janyau-mgmt-'; // own prefix so this school never removes another school's saved files
+const CACHE = PREFIX + VERSION;
 const FILES = ['admin.html', 'manifest.json', 'assets/api.js', 'assets/admin-store.js', 'assets/admin-sync.js', 'assets/admin-app.js',
   'assets/exam-pdf.js', 'assets/pdf-lib.min.js', 'assets/company-logo.png', 'assets/icon-192.png', 'assets/icon-512.png'];
 
@@ -11,7 +12,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('mgmt-') && k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 // Our own app files: from the phone first (works offline), refreshed in the background when online.

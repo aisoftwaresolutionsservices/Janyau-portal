@@ -8,7 +8,7 @@
  *   queue   [ { opId, fn, args, at } ]  offline actions waiting to be sent
  */
 const Store = (() => {
-  const DB = 'mgmtApp', OS = 'kv';
+  const DB = 'mgmtApp:' + (location.pathname.split('/')[1] || 'portal'), OS = 'kv'; // one database per school portal
   let dbp = null;
   function open() {
     if (!dbp) dbp = new Promise((res, rej) => {
